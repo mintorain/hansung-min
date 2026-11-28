@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 매뉴얼 | 사장님 퇴근 시뮬레이터</title>
+<style>
+:root{--fg:#1B2A41;--pt:#0E7C86;--w1:#C2410C;--w2:#B91C1C;--h0:#F1F5F9;--h1:#CCFBF1;--h2:#5EEAD4;--h3:#F59E0B;--h4:#DC2626;--line:rgba(27,42,65,.16);--soft:rgba(27,42,65,.62);--tint:#E8F5F6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#FFFFFF;color:var(--fg);font-family:Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums;word-break:keep-all}
+a{color:var(--pt)}
+.nav{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:50;backdrop-filter:blur(6px)}
+.nav .in{max-width:1080px;margin:0 auto;padding:0 20px;height:100%;display:flex;align-items:center;gap:14px}
+.nav b{color:var(--pt);font-size:16px;white-space:nowrap}
+.nav .sp{flex:1}
+.nav a.l{text-decoration:none;color:var(--soft);font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px}
+.nav a.l:hover{background:var(--h0);color:var(--fg)}
+.nav a.b{text-decoration:none;background:var(--pt);color:#FFFFFF;font-weight:700;font-size:14px;padding:8px 14px;border-radius:8px}
+.layout{max-width:1080px;margin:0 auto;padding:80px 20px 60px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
+article{min-width:0;overflow-wrap:break-word}
+.nav a.b{white-space:nowrap;flex:0 0 auto}
+aside{position:sticky;top:76px;align-self:start;font-size:13.5px}
+aside .t{font-weight:700;color:var(--soft);font-size:12px;letter-spacing:.04em;margin-bottom:8px}
+aside a{display:block;text-decoration:none;color:var(--fg);padding:5px 10px;border-left:2px solid var(--line);margin-left:2px}
+aside a:hover{border-color:var(--pt);color:var(--pt)}
+aside a.sub{padding-left:22px;color:var(--soft);font-size:13px}
+article h1{font-size:34px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.meta{color:var(--soft);font-size:13.5px;margin-bottom:28px}
+article h2{font-size:24px;margin:52px 0 12px;padding-top:12px;border-top:2px solid var(--pt);font-weight:800;letter-spacing:-.01em}
+article h2:first-of-type{margin-top:0;border-top:0;padding-top:0}
+article h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+article p{margin:8px 0}
+article ul,article ol{margin:8px 0;padding-left:22px}
+article li{margin:3px 0}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0;background:#FFFFFF}
+.box.tip{background:var(--tint);border-color:rgba(14,124,134,.3)}
+.box.warn{background:#FFF7ED;border-color:rgba(194,65,12,.35)}
+.box.warn b{color:var(--w1)}
+.box .lb{display:block;font-size:12px;font-weight:700;color:var(--pt);margin-bottom:4px}
+.box.warn .lb{color:var(--w1)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--h0);font-weight:700}
+td.c,th.c{text-align:center}
+code{background:var(--h0);border-radius:4px;padding:1px 6px;font-family:Consolas,"D2Coding",monospace;font-size:13px}
+code.path{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:top}
+pre{background:var(--h0);border-radius:10px;padding:12px 14px;font-family:Consolas,"D2Coding",monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12.5px;background:#FFFFFF}
+.btnlike{display:inline-block;border:1px solid var(--pt);color:var(--pt);border-radius:6px;padding:0 8px;font-weight:700;font-size:13px;background:#FFFFFF;white-space:nowrap}
+.btnlike.pri{background:var(--pt);color:#FFFFFF}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--pt);color:#FFFFFF;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.steps li b{display:block;margin-bottom:2px}
+.heat{display:inline-grid;grid-template-columns:repeat(5,auto);gap:4px;margin:8px 0}
+.heat span{display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:30px;border-radius:6px;font-size:12px;font-weight:700}
+.heat .l4{color:#FFFFFF}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card b.h{display:block;font-size:15px;margin-bottom:4px}
+.card .tag{display:inline-block;background:var(--pt);color:#FFFFFF;font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;margin-right:6px}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dd{margin:4px 0 0 0;color:var(--fg)}
+.toolbar{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+.toolbar a,.toolbar button{text-decoration:none;border:1px solid var(--pt);color:var(--pt);background:#FFFFFF;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+footer{max-width:1080px;margin:0 auto;padding:20px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+@media (max-width:560px){.layout{padding-left:14px;padding-right:14px}.nav .in{padding:0 14px;gap:8px}.nav b{font-size:14px;overflow:hidden;text-overflow:ellipsis;min-width:0}.nav .sp{display:none}.nav a.b{margin-left:auto;padding:7px 10px;font-size:13px}table{font-size:13px}th,td{padding:6px 7px;overflow-wrap:anywhere}.heat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.heat span{min-width:0;font-size:11px}}
+.tw{margin:12px 0}.tw table{margin:0}.tw-hint{display:none}
+@media (max-width:560px){.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-right:1px solid var(--line)}.tw th,.tw td{overflow-wrap:normal}.tw-ck table{min-width:540px}.tw-cafe table{min-width:max-content}.tw-cafe th,.tw-cafe td{white-space:nowrap}.tw-hint{display:block;margin:12px 0 -6px;font-size:12px;color:var(--soft)}}
+@media print{.tw{overflow:visible}.tw-hint{display:none}}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);padding-top:72px}aside{position:static;border:1px solid var(--line);border-radius:12px;padding:12px}aside a{border-left:0;padding:4px 0}.grid2{grid-template-columns:1fr}article h1{font-size:28px}.nav a.l{display:none}}
+@page{size:A4;margin:14mm}
+@media print{.nav,aside,.toolbar{display:none!important}.layout{display:block;padding:0;max-width:none}body{font-size:10.5pt}article h2{page-break-after:avoid;margin-top:28px}table,pre,.box,.card{page-break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="in">
+    <b>사장님 퇴근 시뮬레이터 · 사용 매뉴얼</b>
+    <span class="sp"></span>
+    <a class="l" href="index.html">소개 페이지</a>
+    <a class="b" href="사장님_퇴근_시뮬레이터.html">시뮬레이터 열기</a>
+  </div>
+</header>
+
+<div class="layout">
+<aside>
+  <div class="t">목차</div>
+  <a href="#intro">1. 이 도구는 무엇인가</a>
+  <a href="#start">2. 시작하기</a>
+  <a href="#input">3. 화면 1 — 업무 입력</a>
+  <a class="sub" href="#input-preset">업종 예시 고르기</a>
+  <a class="sub" href="#input-3">업무당 3가지 입력</a>
+  <a class="sub" href="#input-detail">상세(자동 추정) 고치기</a>
+  <a href="#report">4. 화면 2 — 결과 읽기</a>
+  <a class="sub" href="#report-verdict">판정 문장</a>
+  <a class="sub" href="#report-heat">병목 지도</a>
+  <a class="sub" href="#report-top3">멈추는 지점 TOP 3</a>
+  <a class="sub" href="#report-rx">최소 처방전</a>
+  <a href="#checklist">5. 화면 3 — 체크리스트</a>
+  <a href="#after">6. 진단 뒤에 할 일</a>
+  <a href="#faq">7. 자주 묻는 질문</a>
+  <a href="#trouble">8. 문제 해결</a>
+  <a href="#rules">부록 A. 계산 규칙</a>
+  <a href="#presets">부록 B. 업종 예시 값</a>
+  <a href="#demo">부록 C. 발표·시연 메모</a>
+</aside>
+
+<article>
+  <h1>사장님 퇴근 시뮬레이터<br>사용 매뉴얼</h1>
+  <p class="meta">부재중 업무 병목 진단기 · 앱 버전 MVP(PRD v1.1 기준) · 작성일 2026-11-28</p>
+  <div class="toolbar">
+    <a href="사장님_퇴근_시뮬레이터.html">시뮬레이터 열기</a>
+    <a href="index.html">소개 페이지</a>
+    <button type="button" onclick="window.print()">이 매뉴얼 인쇄·PDF</button>
+  </div>
+
+  <h2 id="intro">1. 이 도구는 무엇인가</h2>
+  <p>사장님이 <b>3일 자리를 비운다고 가정</b>하고, 어느 시간대의 어느 업무에서 가게가 먼저 멈추는지 계산해 주는 진단 도구입니다. 결과로 세 가지를 받습니다.</p>
+  <ul>
+    <li><b>판정 문장</b> — 지금 상태로 하루 쉴 수 있는지(가능 / 조건부 가능 / 현재 불가)</li>
+    <li><b>병목 지도와 TOP 3</b> — 시간대·요일별 위험도와 가장 먼저 멈추는 업무 3개</li>
+    <li><b>처방전과 체크리스트 1장</b> — 업무별 최소 조치(자동화·매뉴얼화·위임·차단 설계)와 A4 1장 위임 체크리스트</li>
+  </ul>
+  <div class="box tip"><span class="lb">누구에게 맞나</span>직원 0~3명의 동네 자영업, 1인 온라인 셀러, 대표가 실무를 겸하는 5~20인 소규모 사업자. 대체 인력 예산은 적고, 하루 비우면 손실이 바로 느껴지는 분께 맞춰져 있습니다.</div>
+  <div class="box warn"><span class="lb">이 도구가 하지 않는 것</span>실제 매출 손실을 보장하거나 예측하지 않습니다. 손실액은 입력값과 가정값으로 계산한 <b>추정치</b>이고, 목적은 정확한 금액이 아니라 <b>어디부터 손댈지 순서를 정하는 것</b>입니다. 법률·세무·노무 판단은 범위 밖이며, 해당 업무에는 "외부 전문가 확인"이 표시됩니다.</div>
+
+  <h2 id="start">2. 시작하기</h2>
+  <h3>필요한 것</h3>
+  <ul>
+    <li>Chrome 또는 Edge 브라우저(최신 버전). 인터넷 연결은 필요 없습니다.</li>
+    <li>파일 2~3개가 <b>같은 폴더</b>에 있어야 합니다: <code>index.html</code>(소개), <code>사장님_퇴근_시뮬레이터.html</code>(앱), <code>매뉴얼.html</code>(이 문서)</li>
+  </ul>
+  <h3>여는 방법</h3>
+  <ol class="steps">
+    <li><b>소개 페이지에서 시작</b><code>index.html</code>을 더블클릭해 열고, 오른쪽 위 <span class="btnlike pri">시뮬레이터 시작</span>을 누릅니다.</li>
+    <li><b>앱을 바로 열기</b><code>사장님_퇴근_시뮬레이터.html</code>을 더블클릭해도 됩니다. 주소창에 <code class="path">file:///C:/genspark/hackerton/사장님_퇴근_시뮬레이터.html</code>처럼 직접 입력해도 열립니다.</li>
+    <li><b>화면 구조 확인</b>상단에 서비스명, 현재 단계(1/3), <span class="btnlike pri">다음</span> 버튼이 보이면 정상입니다. 서비스명을 누르면 소개 페이지로 돌아갑니다.</li>
+  </ol>
+  <div class="box"><span class="lb">저장 방식</span>입력값은 이 브라우저(기기)의 저장 공간에만 저장됩니다. 서버로 보내지 않습니다. 같은 브라우저로 다시 열면 마지막 입력이 복원되고, 다른 기기나 시크릿 창에서는 비어 있습니다.</div>
+
+  <h2 id="input">3. 화면 1 — 업무 입력 (목표 60초)</h2>
+  <p>입력은 세 덩어리입니다. 업종 예시 선택, 업무당 3가지 값, 필요할 때만 상세 수정.</p>
+
+  <h3 id="input-preset">3-1. 업종 예시 고르기</h3>
+  <ol class="steps">
+    <li><b>업종 칩 누르기</b>동네 카페, 온라인 셀러, 미용실, 학원·교습소, 식당, 꽃집·공방, 헬스장·필라테스, 펜션·게스트하우스, 소규모 컨설팅·교육, 시공·인테리어, 편의점·무인매장 중 하나를 누릅니다. 6~8개 업무가 자동으로 채워집니다.</li>
+    <li><b>덮어쓰기 확인</b>이미 입력한 업무가 있으면 "덮어쓸까요?" 확인창이 한 번 뜹니다. 취소하면 기존 입력이 유지됩니다.</li>
+    <li><b>가게명·대체 담당자(선택)</b>칩 아래 두 칸은 비워도 됩니다. 입력하면 체크리스트 상단과 비상 연락에 들어갑니다.</li>
+  </ol>
+  <div class="box tip"><span class="lb">업종 예시는 출발점입니다</span>예시 값은 일반적인 업무 성격을 가정한 것입니다. 내 가게와 다른 업무는 삭제하고, 없는 업무는 <span class="btnlike">+ 업무 추가</span>나 아래 <b>빠른 추가</b> 버튼(발주·재고 확인, 예약·문의 응대, 환불·클레임 판단 등 8개)으로 넣으세요.</div>
+
+  <h3 id="input-3">3-2. 업무당 3가지만 만지면 됩니다</h3>
+  <table>
+    <tr><th style="width:26%">항목</th><th>묻는 것</th><th style="width:34%">고르는 기준</th></tr>
+    <tr><td><b>나만 할 수 있나</b> (1~5)</td><td>이 업무를 사장님만 처리할 수 있는 정도</td><td>1 = 누구나 가능 · 3 = 설명하면 가능 · 5 = 나만 가능(판단·권한·정보가 나에게만 있음)</td></tr>
+    <tr><td><b>대신할 사람</b></td><td>지금 당장 대신 처리할 수 있는 사람이나 수단</td><td>없음 / 가족 / 직원 / 외부업체 / 시스템(이미 자동 처리됨)</td></tr>
+    <tr><td><b>자동화</b></td><td>도구나 설정으로 자동 처리되는 정도</td><td>없음 / 일부(알림·템플릿 정도) / 완료(사람 개입 없음)</td></tr>
+  </table>
+  <p>이 3개만으로 "자동화할 일 / 문서로 넘길 일 / 사람에게 넘길 일"이 갈립니다. 나머지 값은 결과를 정교하게 만들 뿐 분류를 바꾸지 않습니다.</p>
+
+  <h3 id="input-detail">3-3. 상세(자동 추정) 확인과 수정</h3>
+  <p>각 업무 카드 아래 <b>"상세"</b> 줄에는 시간대 · 요일 · 하루 횟수 · 영향 유형 · 규칙 업무 여부 · 1건 손실이 한 줄로 요약돼 있습니다. 직접 추가한 업무는 업무명 키워드로 이 값을 <b>자동 추정</b>합니다.</p>
+  <table>
+    <tr><th>항목</th><th>의미</th><th>예</th></tr>
+    <tr><td>시간대</td><td>업무가 주로 생기는 시간. 병목 지도의 가로축</td><td>06-10 / 10-12 / 12-14 / 14-18 / 18-21 / 21-24</td></tr>
+    <tr><td>요일 구분</td><td>매일·평일·주말·특정요일. 지도의 세로축과 발생 건수 보정</td><td>정산·급여는 보통 "특정요일"</td></tr>
+    <tr><td>하루 발생 횟수</td><td>하루 평균 몇 번 생기는지. 주 1회면 0.2, 월 1회면 0.05 정도</td><td>예약 응대 6, 발주 1, 급여 0.2</td></tr>
+    <tr><td>영향 유형</td><td>실패했을 때 무엇이 다치는지</td><td>금액 / 클레임(고객 이탈) / 법무·노무 / 운영중단</td></tr>
+    <tr><td>1건 손실(원)</td><td>한 번 처리 못 했을 때의 추정 손실. 비우면 30,000원</td><td>환불 판단 300,000, 발주 40,000</td></tr>
+    <tr><td>규칙 업무</td><td>정해진 규칙대로 처리할 수 있으면 체크. 판단이 필요하면 해제</td><td>발주 ☑ / 환불 판단 ☐</td></tr>
+  </table>
+  <div class="box warn"><span class="lb">주의</span>자동 추정은 키워드 규칙이라 틀릴 수 있습니다. "상세"를 펼쳐 틀린 값만 고치세요. 직접 고친 값은 고정되어 업무명을 바꿔도 덮어쓰지 않습니다. 상단 진행률은 필수 4개(업무명·시간대·나만 할 수 있나·대신할 사람)가 채워진 업무 비율입니다.</div>
+  <p>입력이 끝나면 하단 <span class="btnlike pri">3일 부재 시뮬레이션 실행</span>을 누릅니다. 업무가 3개 미만이면 결과 화면에 "업무 3개 이상 입력 필요"가 표시됩니다.</p>
+
+  <h2 id="report">4. 화면 2 — 결과 읽기</h2>
+  <p>결과는 위에서 아래로 "결론 → 지도 → 원인 → 조치" 순서입니다. 아래 예시 숫자는 <b>동네 카페 예시를 그대로 실행한 값</b>입니다.</p>
+
+  <h3 id="report-verdict">4-1. 판정 문장</h3>
+  <table>
+    <tr><th style="width:38%">문장</th><th>뜻</th><th style="width:30%">조건</th></tr>
+    <tr><td>"1일 휴무 가능. 예약·알림만 켜 두세요."</td><td>즉시 멈추는 업무가 없음</td><td>즉시차단 업무 0건</td></tr>
+    <tr><td>"조건부 가능. 아래 N건만 막으면 1일 휴무 가능."</td><td>TOP 3 중 즉시차단으로 표시된 N건만 처리하면 하루 비울 수 있음</td><td>즉시차단 1~2건, 모두 금액·클레임 유형</td></tr>
+    <tr><td>"현재 불가. 이번 주에는 1건만 먼저 처리하세요."</td><td>지금은 비우기 어려움. 1순위 하나부터 시작</td><td>즉시차단 3건 이상, 또는 법무·노무/운영중단 유형 포함</td></tr>
+  </table>
+  <p>판정 아래 작은 줄은 <b>병목지수 X/100</b>(전체 업무 중 최댓값)과 <b>3일 예상 손실</b>(추정)입니다. 그 아래 가정 표기(3일 부재, 실패율 40%, 특정요일 비중 0.6)도 함께 보입니다.</p>
+
+  <h3 id="report-heat">4-2. 병목 지도(히트맵)</h3>
+  <p>가로는 시간대 6칸, 세로는 평일·토·일 3줄입니다. 칸의 숫자는 그 칸에 속한 업무 병목지수의 <b>최댓값</b>이고, 색은 아래 5단계입니다. 칸을 누르면 그 시간대의 업무 목록이 아래에서 올라오고, 다른 곳을 누르면 닫힙니다.</p>
+  <div class="heat">
+    <span style="background:var(--h0)">0~19</span><span style="background:var(--h1)">20~39</span><span style="background:var(--h2)">40~59</span><span style="background:var(--h3)">60~79</span><span class="l4" style="background:var(--h4)">80~100</span>
+  </div>
+  <p>색이 진한 칸이 "내가 없으면 가장 먼저 일이 멈추는 시간"입니다. 요일 줄이 다른 이유는 평일에만 있는 업무(발주, 특정요일 업무)가 토·일 줄에는 들어가지 않기 때문입니다.</p>
+
+  <h3 id="report-top3">4-3. 멈추는 지점 TOP 3</h3>
+  <p>병목지수가 높은 순서로 업무 3개가 카드로 나옵니다. 각 카드에는 순위, 업무명, 병목지수, 등급, 멈추는 시점, 예상 손실, 이유 1줄이 있습니다. 등급이 <b>즉시차단</b>인 카드만 빨간 테두리입니다.</p>
+  <table>
+    <tr><th class="c">병목지수</th><th>등급</th><th>뜻</th><th>멈추는 시점 표기</th></tr>
+    <tr><td class="c">75 이상</td><td>즉시차단</td><td>부재 첫날 바로 멈춤</td><td>1일차 + 오전/오후/저녁</td></tr>
+    <tr><td class="c">50~74</td><td>2일째 정지</td><td>하루는 버티지만 이틀째 멈춤</td><td>2일차 + 시간대</td></tr>
+    <tr><td class="c">25~49</td><td>3일째 흐트러짐</td><td>사흘째 품질·속도가 떨어짐</td><td>3일차 + 시간대</td></tr>
+    <tr><td class="c">25 미만</td><td>관찰</td><td>3일 정도는 영향이 작음</td><td>표시 없음</td></tr>
+  </table>
+  <p>카드의 <b>"계산 근거 보기"</b>를 누르면 그 업무의 D·B·A·N 값과 병목지수·손실 계산식에 값이 대입된 모습을 볼 수 있습니다. 심사나 상담에서 "이 점수는 어디서 나왔나"를 설명할 때 이 화면을 쓰면 됩니다.</p>
+  <div class="box"><span class="lb">카페 예시 결과</span>1위 환불·클레임 판단 88(즉시차단, 1일차 저녁, 720,000원) · 2위 원두·우유 발주 77(즉시차단, 1일차 오전, 48,000원) · 3위 단체예약 확정·견적 72(2일째 정지, 2일차 오후, 129,600원). 판정은 "조건부 가능. 아래 2건만 막으면 1일 휴무 가능.", 3일 예상 손실 1,100,760원(추정).</div>
+
+  <h3 id="report-rx">4-4. 손실 3분류와 최소 처방전</h3>
+  <p><b>예상 손실 3분류</b>는 업무별 손실을 영향 유형으로 합친 것입니다. 금액 / 클레임·이탈 / 운영 중단(법무·노무 포함)으로 나뉩니다.</p>
+  <p><b>최소 처방전</b>은 TOP 3 업무마다 카드 1개씩, 총 3개입니다. 분류는 아래 4가지 중 하나이고, 각 카드에 실행 문장(무엇을 → 어떻게 → 누가 → 언제까지 → 무엇으로 확인), 도구, 비용, 소요, 담당, 완료 판정, <b>줄어드는 손실</b>이 적혀 있습니다.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag">자동화</span><b class="h">규칙이 정해져 있고 자동화가 안 된 업무</b>정기·예약·알림 설정으로 사람 개입을 없앱니다. 예: 발주 → 거래처 정기배송 요일 고정 + 최소재고 알림.</div>
+    <div class="card"><span class="tag">위임</span><b class="h">판단이 필요하고 고객 클레임과 직결되는 업무</b>한도·권한표를 정해 대체 담당 1명에게 넘깁니다. 예: 환불 → 3만 원 이하 자율, 초과 시 대표 호출. 대체 인력이 없어도 "담당 1명 지정"부터 시작합니다.</div>
+    <div class="card"><span class="tag">매뉴얼화</span><b class="h">판단은 있지만 순서를 적어 두면 따라 할 수 있는 업무</b>트리거-판단-행동-보고 4단 SOP 1장을 씁니다. 예: 단체예약 → SOP 1장 + 자동 안내문.</div>
+    <div class="card"><span class="tag">차단 설계</span><b class="h">넘길 수 없는 법무·노무·운영중단 업무</b>위임 대신 사고만 막습니다. 결제·환불 한도, 거래 일시중지, 선결제. 법무·노무 업무에는 "외부 전문가 확인"이 함께 표시됩니다.</div>
+  </div>
+  <p>"줄어드는 손실"은 처방을 적용했다고 가정하고 같은 식으로 다시 계산한 차이입니다(추정). 카페 예시에서는 환불 -252,000원, 발주 -19,200원, 단체예약 -45,360원입니다.</p>
+  <p>하단 <span class="btnlike">AI용 JSON 복사</span>는 입력값과 계산 결과를 하나의 JSON으로 복사합니다. 이것을 ChatGPT·Claude 같은 AI에 붙여 넣고 "이유 문장과 처방 문장을 다듬어 달라"고 요청하는 용도입니다. <b>점수와 손실은 앱이 계산한 값이며 AI가 바꾸지 않도록</b> 요청문에 명시하세요(PRD 4.4 프롬프트 참고).</p>
+
+  <h2 id="checklist">5. 화면 3 — 위임 체크리스트 1장</h2>
+  <p>결과 화면 하단 <span class="btnlike pri">위임 체크리스트 1장 만들기</span>를 누르면 A4 1장 문서가 만들어집니다.</p>
+  <p class="tw-hint">표를 옆으로 밀어 전체를 볼 수 있습니다.</p>
+  <div class="tw tw-ck"><table>
+    <tr><th class="c" style="width:48px">번호</th><th>항목</th><th style="width:90px">담당</th><th style="width:60px">기한</th><th style="width:100px">증빙</th></tr>
+    <tr><td class="c">1</td><td>부재 기간 확정 및 공지(고객·거래처·직원)</td><td>본인</td><td>D-7</td><td>공지 캡처</td></tr>
+    <tr><td class="c">2</td><td>TOP3 업무 처리 권한·한도 명시 <span style="color:var(--soft)">(진단 결과의 TOP3 업무명이 자동으로 들어감)</span></td><td>본인</td><td>D-5</td><td>권한표 서명</td></tr>
+    <tr><td class="c">3</td><td>대체 담당자 지정 및 동행 1회</td><td>본인+담당</td><td>D-5</td><td>동행 체크</td></tr>
+    <tr><td class="c">4</td><td>SOP 1장 작성(트리거-판단-행동-보고)</td><td>본인</td><td>D-4</td><td>문서 링크</td></tr>
+    <tr><td class="c">5</td><td>예약·주문 자동 안내문 세팅</td><td>본인</td><td>D-4</td><td>화면 캡처</td></tr>
+    <tr><td class="c">6</td><td>거래처 연락처·단가표 공유</td><td>본인</td><td>D-3</td><td>공유 링크</td></tr>
+    <tr><td class="c">7</td><td>비상 연락 3단 정리(1차 담당 → 2차 거래처 → 3차 본인)</td><td>본인</td><td>D-3</td><td>인쇄물</td></tr>
+    <tr><td class="c">8</td><td>부재 중 금지 행위 목록(환불·할인·계약)</td><td>본인</td><td>D-2</td><td>서명</td></tr>
+    <tr><td class="c">9</td><td>복귀 첫날 점검 3문항(누락·클레임·재고)</td><td>본인</td><td>D+1</td><td>점검표</td></tr>
+    <tr><td class="c">10</td><td>다음 부재일 예약(캘린더 등록)</td><td>본인</td><td>D+1</td><td>일정 캡처</td></tr>
+  </table></div>
+  <p>"D"는 부재 시작일입니다. D-7은 일주일 전, D+1은 복귀 다음 날입니다. 하단에는 비상 연락 3단, 금지 행위, 대표·대체 담당 서명란이 있습니다.</p>
+  <h3>복사와 인쇄</h3>
+  <ul>
+    <li><span class="btnlike">텍스트 복사</span> — 마크다운 기호 없는 평문으로 복사됩니다. 카톡·문자에 그대로 붙여 넣을 수 있습니다. 복사가 막히면 "복사 실패" 안내가 뜨니 화면 내용을 직접 드래그해 복사하세요.</li>
+    <li><span class="btnlike pri">인쇄·PDF</span> — 브라우저 인쇄 대화상자가 열립니다. 대상에서 "PDF로 저장"을 고르면 파일로 남습니다.</li>
+  </ul>
+  <div class="box tip"><span class="lb">인쇄 설정</span>용지 A4, 여백 "기본", 배율 100%로 두면 1페이지에 들어옵니다. "배경 그래픽"을 켜야 표 머리 칸의 연한 회색이 보입니다(꺼도 내용은 그대로). 머리글·바닥글은 끄는 편이 깔끔합니다. 2페이지로 넘어가면 업무명이 너무 긴 경우이니 업무명을 줄여 보세요.</div>
+
+  <h2 id="after">6. 진단 뒤에 할 일</h2>
+  <ol class="steps">
+    <li><b>즉시차단 업무부터</b>빨간 테두리 카드 1~2건의 처방을 먼저 실행합니다. 이 2건만 막아도 판정이 "조건부 가능"에서 "가능"으로 바뀝니다.</li>
+    <li><b>체크리스트 D-7부터 시작</b>부재일을 정하고 7일 전부터 항목 순서대로 진행합니다. 증빙 칸을 채우면 다음에 또 쓸 수 있습니다.</li>
+    <li><b>부재 후 다시 진단</b>복귀 첫날 점검 뒤, 바뀐 상황(대체 담당 교육 완료, 자동화 설정)을 입력에 반영해 다시 실행합니다. 병목지수가 내려가는지 확인합니다.</li>
+    <li><b>다음 부재일 예약</b>체크리스트 10번입니다. 예약해 두지 않으면 돌아오지 않습니다.</li>
+  </ol>
+
+  <h2 id="faq">7. 자주 묻는 질문</h2>
+  <dl class="faq">
+    <dt>Q. 결국 체크리스트 아닌가요?</dt>
+    <dd>순서가 다릅니다. 일반 체크리스트는 할 일을 나열하지만, 이 도구는 먼저 <b>3일 부재 시뮬레이션으로 멈추는 지점을 특정</b>하고 그 지점에만 처방을 붙입니다. 입력도 3개로 고정돼 결과가 흔들리지 않습니다.</dd>
+    <dt>Q. 점수는 어떻게 나오나요? AI가 계산하나요?</dt>
+    <dd>아닙니다. 고정된 계산 규칙(부록 A)으로 계산합니다. 같은 입력에는 항상 같은 점수가 나오고, 카드의 "계산 근거 보기"에서 식을 확인할 수 있습니다. AI는 문장을 다듬는 데만 씁니다.</dd>
+    <dt>Q. 손실액을 믿어도 되나요?</dt>
+    <dd>추정치입니다. 입력한 1건 손실 × 3일 발생 건수 × 실패율 40%(가정)로 계산하고 "추정"으로 표기합니다. 금액의 정확도보다 업무 간 <b>우선순위 비교</b>가 목적입니다.</dd>
+    <dt>Q. 왜 3일인가요?</dt>
+    <dd>1일은 급한 불을 끄는 구간이고, 3일은 거래처·고객이 이탈을 결정하는 구간이라는 가정입니다. 가정이므로 화면에도 "3일 부재 가정"으로 표기합니다.</dd>
+    <dt>Q. 내 데이터는 어디에 저장되나요?</dt>
+    <dd>이 브라우저의 저장 공간(localStorage)에만 저장됩니다. 서버로 보내지 않고, 매출·고객 정보는 받지 않습니다. 브라우저 데이터를 지우면 입력도 지워집니다.</dd>
+    <dt>Q. 업종 예시 값은 어디서 왔나요?</dt>
+    <dd>업종의 일반적인 업무 성격을 가정해 작성한 예시입니다. 통계나 인터뷰 결과가 아니므로 내 가게에 맞게 고쳐 쓰세요.</dd>
+    <dt>Q. "외부 전문가 확인"은 무슨 뜻인가요?</dt>
+    <dd>영향 유형이 법무·노무인 업무(급여, 세금, 신고 등)에 붙습니다. 이 도구는 법률·세무·노무 판단을 하지 않으므로 세무사·노무사 확인이 필요하다는 표시입니다.</dd>
+    <dt>Q. 모바일에서도 되나요?</dt>
+    <dd>됩니다. 모바일 390px 폭을 기준으로 만들었고, 데스크톱 1024px까지 대응합니다. 인쇄는 데스크톱에서 하는 편이 편합니다.</dd>
+  </dl>
+
+  <h2 id="trouble">8. 문제 해결</h2>
+  <table>
+    <tr><th style="width:34%">증상</th><th>원인과 조치</th></tr>
+    <tr><td>소개 페이지 버튼을 눌러도 앱이 안 열림</td><td>두 파일이 같은 폴더에 있는지, 앱 파일명이 <code>사장님_퇴근_시뮬레이터.html</code>인지 확인합니다.</td></tr>
+    <tr><td>예전 화면이나 예전 입력이 보임</td><td><span class="kbd">Ctrl</span>+<span class="kbd">F5</span>로 새로고침합니다. 입력을 완전히 비우려면 업종 칩을 다시 눌러 덮어쓰거나, 브라우저 사이트 데이터를 삭제합니다.</td></tr>
+    <tr><td>결과 화면에 "업무 3개 이상 입력 필요"</td><td>업무명이 비어 있지 않은 업무가 3개 이상 있어야 합니다. 업종 칩을 누르거나 빠른 추가로 채우세요.</td></tr>
+    <tr><td>판정이 예상과 다르게 "현재 불가"</td><td>즉시차단(75 이상)이 3건 이상이거나, 즉시차단 업무 중 법무·노무/운영중단 유형이 있을 때입니다. TOP 3 카드의 등급과 "상세"의 영향 유형을 확인하세요.</td></tr>
+    <tr><td>체크리스트가 2페이지로 넘어감</td><td>인쇄 설정을 A4·여백 기본·배율 100%로 맞춥니다. 그래도 넘어가면 업무명을 짧게 줄입니다.</td></tr>
+    <tr><td>텍스트 복사가 "복사 실패"</td><td>파일로 직접 열었을 때 일부 브라우저가 클립보드를 막습니다. 체크리스트 영역을 드래그해 <span class="kbd">Ctrl</span>+<span class="kbd">C</span>로 복사하세요.</td></tr>
+    <tr><td>표 머리 칸 회색이 인쇄에 안 나옴</td><td>인쇄 대화상자의 "배경 그래픽"을 켭니다.</td></tr>
+    <tr><td>계산 자체 검증에 빨간 항목이 있음</td><td>앱 코드가 수정되어 계산 규칙이 바뀐 상태입니다. 원본 파일로 되돌리거나 개발 담당에게 알립니다.</td></tr>
+  </table>
+
+  <h2 id="rules">부록 A. 계산 규칙</h2>
+  <p>PRD v1.1 2.5절과 같습니다. 모든 가정값은 화면에 "가정"으로 표기되고 코드에서 상수로 분리돼 있습니다.</p>
+  <h3>정규화</h3>
+<pre>D = (나만 할 수 있나 - 1) / 4                 // 0(누구나) ~ 1(나만)
+B = {없음 0, 가족 0.4, 직원 0.7, 외부업체 0.6, 시스템 1.0}   // 대체 가능 정도
+A = {없음 0, 일부 0.5, 완료 1.0}                               // 자동화 정도
+N = 하루 발생 횟수 × (특정요일이면 0.6, 그 외 1) × 3           // 3일간 발생 건수
+L = 1건 손실 (비어 있으면 30,000원)</pre>
+  <h3>병목지수(BI, 0~100)</h3>
+<pre>BI = round( 100 × (0.45·D + 0.30·(1−B) + 0.25·(1−A)) × (0.65 + 0.35·min(1, N/9)) )
+등급: 75 이상 즉시차단 / 50~74 2일째 정지 / 25~49 3일째 흐트러짐 / 25 미만 관찰</pre>
+  <p>의존도 45%, 대체 불가 30%, 미자동화 25%의 가중합에 빈도 보정(0.65~1.0)을 곱합니다. 하루 1회 업무는 최대 77점, 하루 3회 이상이면 최대 100점입니다.</p>
+  <h3>3일 예상 손실</h3>
+<pre>LOSS = round( N × L × 0.4 × (1 − 0.5·B) × (1 − 0.4·A) )     // 0.4 = 실패율 가정</pre>
+  <h3>판정</h3>
+<pre>즉시차단(BI ≥ 75) 업무 수 = 0                         → 1일 휴무 가능
+1~2건이고 모두 금액·클레임 유형                       → 조건부 가능 (N건만 막으면)
+3건 이상, 또는 법무·노무·운영중단 유형 포함           → 현재 불가</pre>
+  <h3>처방 분류(TOP 3 업무, 위에서부터 처음 맞는 1개)</h3>
+<pre>1. D = 1 이고 영향이 법무·노무 또는 운영중단       → 차단 설계
+2. 규칙 업무 이고 자동화 ≠ 완료                    → 자동화
+3. 규칙 업무 아님 이고 영향이 클레임               → 위임
+4. 규칙 업무 아님(그 외)                            → 매뉴얼화
+   규칙 업무 이고 자동화 완료                        → 처방 불필요</pre>
+  <h3>줄어드는 손실</h3>
+  <p>처방 적용 후 값으로 LOSS를 다시 계산한 차이입니다. 자동화 → A=1.0 / 위임·매뉴얼화 → B=max(B, 0.7) / 차단 설계 → B=max(B, 0.4).</p>
+  <h3>히트맵과 멈추는 시점</h3>
+  <ul>
+    <li>칸 값 = 그 시간대·요일 칸에 속한 업무 BI의 최댓값(정규화 없음). 요일 배정: 매일 → 평일·토·일, 평일 → 평일, 주말 → 토·일, 특정요일 → 평일.</li>
+    <li>멈추는 시점 = 등급(즉시차단 1일차, 2일째 정지 2일차, 3일째 흐트러짐 3일차) + 시간대(06-12 오전, 12-18 오후, 18-24 저녁).</li>
+    <li>전체 병목지수 = 전체 업무 BI의 최댓값.</li>
+  </ul>
+  <h3>자체 검증</h3>
+  <p>입력 화면 맨 아래 "계산 자체 검증"을 펼치면 동네 카페 예시 8개 업무를 위 규칙으로 계산해 기준값 36개와 비교합니다. "전 항목 일치 (36/36)"이면 계산 규칙이 PRD와 같은 상태입니다.</p>
+
+  <h2 id="presets">부록 B. 업종 예시 값</h2>
+  <p>업종 11종의 예시 결과입니다. 값은 일반적인 업무 성격을 가정한 것으로, 통계가 아닙니다. 동네 카페 값은 PRD 3.5절과 같고 자체 검증 기준으로 쓰입니다.</p>
+  <table>
+    <tr><th>업종</th><th class="c">업무 수</th><th>판정</th><th class="c">즉시차단</th><th>가장 먼저 멈추는 업무(병목지수)</th></tr>
+    <tr><td>동네 카페</td><td class="c">8</td><td>조건부 가능</td><td class="c">2</td><td>환불·클레임 판단 (88)</td></tr>
+    <tr><td>온라인 셀러</td><td class="c">6</td><td>조건부 가능</td><td class="c">1</td><td>교환·반품 CS (89)</td></tr>
+    <tr><td>미용실</td><td class="c">7</td><td>조건부 가능</td><td class="c">2</td><td>시술 상담·견적 (100)</td></tr>
+    <tr><td>학원·교습소</td><td class="c">7</td><td>조건부 가능</td><td class="c">1</td><td>학부모 상담 (88)</td></tr>
+    <tr><td>식당</td><td class="c">7</td><td>현재 불가</td><td class="c">3</td><td>리뷰·클레임 대응 (88)</td></tr>
+    <tr><td>꽃집·공방</td><td class="c">7</td><td>조건부 가능</td><td class="c">2</td><td>주문 제작 견적 (88)</td></tr>
+    <tr><td>헬스장·필라테스</td><td class="c">7</td><td>조건부 가능</td><td class="c">1</td><td>환불·양도 처리 (77)</td></tr>
+    <tr><td>펜션·게스트하우스</td><td class="c">7</td><td>현재 불가</td><td class="c">3</td><td>OTA 가격·재고 관리 (78)</td></tr>
+    <tr><td>소규모 컨설팅·교육</td><td class="c">7</td><td>조건부 가능</td><td class="c">1</td><td>견적·제안서 결정 (77)</td></tr>
+    <tr><td>시공·인테리어</td><td class="c">7</td><td>조건부 가능</td><td class="c">1</td><td>현장 변경·추가 견적 승인 (88)</td></tr>
+    <tr><td>편의점·무인매장</td><td class="c">7</td><td>1일 휴무 가능</td><td class="c">0</td><td>야간 근무 결근 대체 (72)</td></tr>
+  </table>
+  <h3>동네 카페 예시 8개 업무</h3>
+  <p class="tw-hint">표를 옆으로 밀어 전체를 볼 수 있습니다.</p>
+  <div class="tw tw-cafe"><table>
+    <tr><th>업무</th><th>시간대</th><th>요일</th><th class="c">하루</th><th class="c">나만</th><th>대체</th><th>자동화</th><th>영향</th><th class="c">손실(원)</th><th class="c">규칙</th></tr>
+    <tr><td>원두·우유 발주</td><td>06-10</td><td>평일</td><td class="c">1</td><td class="c">5</td><td>없음</td><td>없음</td><td>금액</td><td class="c">40,000</td><td class="c">☑</td></tr>
+    <tr><td>오픈 시재·기기 점검</td><td>06-10</td><td>매일</td><td class="c">1</td><td class="c">3</td><td>직원</td><td>없음</td><td>운영중단</td><td class="c">20,000</td><td class="c">☑</td></tr>
+    <tr><td>카톡·전화 예약 응대</td><td>10-12</td><td>매일</td><td class="c">6</td><td class="c">4</td><td>직원</td><td>없음</td><td>클레임</td><td class="c">25,000</td><td class="c">☑</td></tr>
+    <tr><td>배달앱 품절·가격 변경</td><td>10-12</td><td>매일</td><td class="c">2</td><td class="c">3</td><td>직원</td><td>일부</td><td>금액</td><td class="c">15,000</td><td class="c">☑</td></tr>
+    <tr><td>단체예약 확정·견적</td><td>14-18</td><td>특정요일</td><td class="c">1</td><td class="c">5</td><td>없음</td><td>없음</td><td>금액</td><td class="c">180,000</td><td class="c">☐</td></tr>
+    <tr><td>환불·클레임 판단</td><td>18-21</td><td>매일</td><td class="c">2</td><td class="c">5</td><td>없음</td><td>없음</td><td>클레임</td><td class="c">300,000</td><td class="c">☐</td></tr>
+    <tr><td>직원 근태·급여</td><td>14-18</td><td>매일</td><td class="c">0.2</td><td class="c">5</td><td>없음</td><td>일부</td><td>법무·노무</td><td class="c">120,000</td><td class="c">☑</td></tr>
+    <tr><td>인스타·신메뉴 홍보</td><td>18-21</td><td>매일</td><td class="c">1</td><td class="c">2</td><td>가족</td><td>없음</td><td>금액</td><td class="c">30,000</td><td class="c">☐</td></tr>
+  </table></div>
+
+  <h2 id="demo">부록 C. 발표·시연 메모</h2>
+  <p>해커톤 3분 데모를 위한 참고입니다. 숫자는 동네 카페 예시를 <b>값을 바꾸지 않고</b> 실행했을 때만 성립합니다.</p>
+  <table>
+    <tr><th style="width:92px">시각</th><th style="width:60px">화면</th><th>말</th><th style="width:150px">조작</th></tr>
+    <tr><td>0:00~0:20</td><td>소개</td><td>"사장님들이 못 쉬는 이유는 일이 많아서가 아닙니다. 나만 할 수 있는 일이 특정 시간에 몰려서입니다."</td><td>index.html 열어 둠</td></tr>
+    <tr><td>0:20~0:40</td><td>1</td><td>"지금 바로 해 보겠습니다. 동네 카페를 고르면 업무 8개가 자동으로 들어옵니다."</td><td>[시뮬레이터 시작] → 카페 칩</td></tr>
+    <tr><td>0:40~1:10</td><td>1</td><td>"사장님은 세 가지만 만집니다. 나만 할 수 있는가, 대신할 사람이 있는가, 자동화돼 있는가."</td><td>카드 1개 가리키며 설명(값은 바꾸지 않음)</td></tr>
+    <tr><td>1:10~1:40</td><td>2</td><td>"3일 문을 닫으면 1일차 오전에 발주가, 1일차 저녁에 환불 판단이 먼저 멈춥니다. 병목지수는 환불이 88로 가장 높고, 예상 손실은 약 110만 원, 추정치입니다."</td><td>실행 → 히트맵 18-21 칸 지목</td></tr>
+    <tr><td>1:40~2:10</td><td>2</td><td>"처방은 세 갈래로만 냅니다. 환불은 3만 원까지 위임, 발주는 자동화, 단체예약은 매뉴얼."</td><td>처방 카드 3개</td></tr>
+    <tr><td>2:10~2:30</td><td>2</td><td>"결론은 한 문장입니다. 즉시차단 두 건만 막으면 하루는 쉴 수 있습니다."</td><td>판정 문장</td></tr>
+    <tr><td>2:30~2:50</td><td>3</td><td>"이게 실제로 손에 쥐는 결과물입니다. A4 한 장, 담당·기한·증빙까지."</td><td>체크리스트 → 인쇄 미리보기</td></tr>
+    <tr><td>2:50~3:00</td><td>3</td><td>"진단은 60초, 결과는 한 장. 다음 주 하루, 문 닫고 나가시면 됩니다."</td><td>—</td></tr>
+  </table>
+  <div class="box warn"><span class="lb">리허설 주의</span>단체예약 확정·견적의 병목지수 72는 즉시차단 기준 75에 3점 모자랍니다. 데모 중 카페 예시 값을 바꾸면 즉시차단이 3건이 되어 판정이 "현재 불가"로 뒤집히고 위 대본을 쓸 수 없습니다. 시연 전 "계산 자체 검증"이 36/36인지 확인하고, 시연 중에는 입력값을 건드리지 않습니다.</div>
+  <h3>시연 전 점검 5가지</h3>
+  <ol>
+    <li>파일 3개(<code>index.html</code>, <code>사장님_퇴근_시뮬레이터.html</code>, <code>매뉴얼.html</code>)를 발표 노트북 같은 폴더에 복사</li>
+    <li>브라우저에서 <code>index.html</code> 열고 <span class="kbd">Ctrl</span>+<span class="kbd">F5</span></li>
+    <li>카페 칩 → 자체 검증 36/36 → 실행 → 판정 "조건부 가능", TOP3 88/77/72 확인</li>
+    <li>체크리스트 인쇄 미리보기 1페이지 확인</li>
+    <li>네트워크 불안 대비로 화면 3장 캡처와 체크리스트 PDF를 미리 저장</li>
+  </ol>
+  <h3>예상 질문 즉답</h3>
+  <ul>
+    <li><b>체크리스트 아닌가?</b> → 멈추는 지점을 먼저 특정하고 그 지점에만 처방. 입력 3개 고정.</li>
+    <li><b>점수 근거는?</b> → 룰 기반. 의존도 45, 대체 불가 30, 미자동화 25, 빈도 보정. 카드에서 계산식 펼침.</li>
+    <li><b>소상공인이 입력할까?</b> → 업종 예시 11종으로 자동 입력, 만지는 값은 업무당 3개, 진행률 표시.</li>
+    <li><b>손실액 믿을 수 있나?</b> → 추정. 우선순위 비교가 목적. 가정값은 화면에 표기.</li>
+    <li><b>수익모델은?</b> → 무료 진단 → 유료 SOP 제작·자동화 구축 → 상인회·지자체 단체 진단.</li>
+    <li><b>경쟁 서비스 대비?</b> → 자동화 도구를 대체하지 않고 도입 순서를 정해 주는 진단 레이어.</li>
+  </ul>
+</article>
+</div>
+
+<footer>사장님 퇴근 시뮬레이터 사용 매뉴얼 · 아이디어 원안 김은아 · 정리·작성 이신우 (미래이음연구소) · 앱과 같은 폴더에 두고 사용하세요.</footer>
+</body>
+</html>

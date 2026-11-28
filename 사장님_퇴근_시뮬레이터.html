@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사장님 퇴근 시뮬레이터</title>
+<style>
+:root{--fg:#1B2A41;--pt:#0E7C86;--w1:#C2410C;--w2:#B91C1C;--h0:#F1F5F9;--h1:#CCFBF1;--h2:#5EEAD4;--h3:#F59E0B;--h4:#DC2626;--line:rgba(27,42,65,.18);--soft:rgba(27,42,65,.6)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFFFFF;color:var(--fg);font-family:Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.topbar{position:fixed;top:0;left:0;right:0;height:48px;background:#FFFFFF;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 max(12px,calc((100% - 760px)/2 + 14px));z-index:20}
+.topbar h1{font-size:15px;margin:0;flex:1;color:var(--pt);white-space:nowrap}
+.topbar .step{font-size:12px;color:var(--soft)}
+.btn{border:1px solid var(--pt);background:#FFFFFF;color:var(--pt);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--pt);color:#FFFFFF}
+.btn:disabled{opacity:.4;cursor:default}
+main{max-width:760px;margin:0 auto;padding:60px 14px 96px}
+.view{display:none}.view.on{display:block}
+.lead{margin:6px 0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#FFFFFF;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+@media (max-width:560px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}}
+.chip.on{background:var(--pt);color:#FFFFFF;border-color:var(--pt)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--soft)}
+label.f input,label.f select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;color:var(--fg);background:#FFFFFF;min-width:0;width:100%}
+.card{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#FFFFFF}
+.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.card>summary::-webkit-details-marker{display:none}
+.card .no{color:var(--pt);font-weight:700}
+.card .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .mini{font-size:11px;color:var(--soft);flex:0 0 auto}
+@media (max-width:560px){.card .mini{display:none}}
+.card .del{border:0;background:none;color:var(--w1);cursor:pointer;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px 12px}
+.grid .wide{grid-column:1/-1}
+.grid .rng{display:flex;align-items:center;gap:8px}
+.grid .rng input{flex:1;padding:0}
+.grid .rng output{font-weight:700;min-width:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg)}
+.addbtn{width:100%;margin:2px 0 8px}
+.card{padding:10px 12px}
+.chead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chead .no{color:var(--pt);font-weight:700}
+.chead .nmi{flex:1;border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-size:15px;font-weight:700;min-width:0}
+.chead .del{border:0;background:none;color:var(--w1);cursor:pointer;font-size:12px;padding:6px}
+.q3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q3 .qf{grid-column:1/-1}
+.qf>span{display:block;font-size:11px;color:var(--soft);margin-bottom:3px}
+.qf em{display:block;font-size:10px;color:var(--soft);font-style:normal;margin-top:2px}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;border:1px solid var(--line);background:#FFFFFF;border-radius:6px;padding:8px 0;cursor:pointer;font-weight:700}
+.seg button.on{background:var(--pt);border-color:var(--pt);color:#FFFFFF}
+details.more{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-size:11px;color:var(--soft);list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"\25B8  "}
+details.more[open]>summary::before{content:"\25BE  "}
+details.more>summary span{color:var(--pt)}
+details.more .grid{padding:8px 0 0}
+.hint{font-size:11px;color:var(--soft);margin:0 0 8px}
+.sugg{margin-bottom:12px}
+.sugg>span{display:block;font-size:11px;color:var(--soft);margin-bottom:4px}
+.sugg button{border:1px solid var(--line);background:#FFFFFF;border-radius:999px;padding:5px 10px;margin:0 4px 4px 0;cursor:pointer;font-size:12px}
+.fixbar{position:fixed;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid var(--line);padding:10px max(14px,calc((100% - 760px)/2 + 14px));display:flex;align-items:center;gap:10px;z-index:20}
+.fixbar .pg{flex:1;font-size:12px}
+.bar{height:6px;background:var(--h0);border-radius:3px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pt);width:0}
+.fixbar .btn{flex:0 0 auto}
+.fixbar .btn.wide{flex:1}
+details.self{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:12px}
+details.self summary{cursor:pointer;color:var(--soft)}
+table.t{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
+table.t th,table.t td{border:1px solid var(--line);padding:3px 6px;text-align:left}
+table.t th{background:var(--h0)}
+.bad{color:var(--w2);font-weight:700}.okc{color:var(--pt);font-weight:700}
+.verdict{border:2px solid var(--pt);border-radius:12px;padding:16px;margin-bottom:6px}
+.verdict.bad2{border-color:var(--w2)}
+.verdict .big{font-size:20px;font-weight:800;line-height:1.35}
+.verdict .sm{font-size:13px;margin-top:6px}
+.assume{font-size:11px;color:var(--soft);margin-bottom:14px}
+h2.s{font-size:14px;margin:16px 0 6px}
+.heat{display:grid;grid-template-columns:34px repeat(6,1fr);gap:3px}
+.heat .hd{font-size:10px;text-align:center;color:var(--soft)}
+.heat .rl{font-size:11px;display:flex;align-items:center}
+.heat .cell{border-radius:6px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:700;font-size:16px}
+.heat .cell small{font-size:8px;font-weight:400;opacity:.8}
+.heat .l4{color:#FFFFFF}
+.heat .z{color:rgba(27,42,65,.32);font-weight:400}
+#sheet{position:fixed;left:0;right:0;bottom:62px;background:#FFFFFF;border-top:2px solid var(--pt);box-shadow:0 -4px 14px rgba(27,42,65,.18);padding:10px 14px;z-index:15;display:none;max-height:40vh;overflow:auto;font-size:13px}
+#sheet.on{display:block}
+.top{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.top.hard{border-color:var(--w2)}
+.top .hdr{display:flex;align-items:center;gap:10px}
+.top .rk{font-size:32px;font-weight:800;line-height:1;color:var(--pt);min-width:26px}
+.top.hard .rk{color:var(--w2)}
+.top .nm{font-size:16px;font-weight:700}
+.top .meta{font-size:12px;color:var(--soft)}
+.top .lv{font-size:12px;font-weight:700}
+.top.hard .lv{color:var(--w2)}
+.top .why{font-size:12px;margin-top:6px}
+.top details{font-size:12px;margin-top:6px}
+.top details summary{cursor:pointer;color:var(--pt)}
+.top pre{margin:6px 0 0;padding:8px;background:var(--h0);border-radius:6px;white-space:pre-wrap;font-family:inherit;font-size:11px}
+.loss3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.loss3>div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.loss3 b{display:block;font-size:15px}
+.rx{border:1px solid var(--line);border-left:4px solid var(--pt);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px}
+.rx .tag{display:inline-block;background:var(--pt);color:#FFFFFF;border-radius:4px;padding:1px 8px;font-weight:700;margin-right:6px}
+.rx .act{font-size:13px;font-weight:700;margin:4px 0}
+.rx dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:4px 0 0}
+.rx dt{color:var(--soft);white-space:nowrap}.rx dd{margin:0}
+.rx .red{color:var(--pt);font-weight:700}
+.rx .exp{color:var(--w1);font-weight:700}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center}
+/* 체크리스트 */
+.doc{border:1px solid var(--line);padding:16px;border-radius:8px}
+.doc h2{margin:0 0 8px;font-size:18px}
+table.ck{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+table.ck th,table.ck td{border:1px solid var(--fg);padding:3px 6px;text-align:left;height:26px}
+table.ck th{background:var(--h0);white-space:nowrap}
+table.ck .k1{width:36px}table.ck .k3{width:70px}table.ck .k4{width:44px}table.ck .k5{width:84px}table.ck .k6{width:38px}
+@media screen and (max-width:560px){
+  .doc{padding:10px 8px}
+  table.ck{font-size:11px}
+  table.ck th,table.ck td{padding:3px 4px}
+  table.ck .k1{width:30px}table.ck .k3{width:58px}table.ck .k4{width:36px}table.ck .k5{width:62px}table.ck .k6{width:32px}
+}
+table.meta td:nth-child(odd){background:var(--h0);width:18%;font-weight:700}
+.docline{font-size:12px;margin:5px 0}
+.sign{display:flex;gap:24px;margin-top:10px;font-size:12px}
+.sign span{flex:1;border-bottom:1px solid var(--fg);padding-bottom:14px}
+.foot{font-size:10px;color:var(--soft);margin-top:8px}
+.toolrow{display:flex;gap:8px;margin-bottom:10px}
+@page{size:A4;margin:12mm}
+@media print{
+  .topbar,.fixbar,.noprint,#sheet{display:none!important}
+  body{font-size:9.5pt}
+  main{padding:0;max-width:none}
+  .doc{border:0;padding:0}
+  .doc h2{font-size:14pt;margin-bottom:4px}
+  table.ck th,table.ck td{height:24px;padding:2px 5px;font-size:9pt}
+  .docline{font-size:9pt;margin:3px 0}
+  .sign{margin-top:8px;font-size:9pt}
+  .sign span{padding-bottom:10px}
+  .foot{font-size:8pt;margin-top:5px}
+}
+@media (min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1><a href="index.html" style="color:inherit;text-decoration:none" title="소개 페이지로">사장님 퇴근 시뮬레이터</a></h1>
+  <a class="step" href="매뉴얼.html" title="사용 매뉴얼" style="text-decoration:none">사용법</a>
+  <span class="step" id="stepLbl">1/3</span>
+  <button class="btn pri" id="nextBtn">다음</button>
+</header>
+<main>
+  <section class="view" id="view-input">
+    <p class="lead">업종을 고르면 업무가 자동으로 채워집니다. 60초면 끝납니다.</p>
+    <div class="chips" id="chips"></div>
+    <div class="row2">
+      <label class="f">가게명 (선택)<input id="shop" type="text" placeholder="우리 가게"></label>
+      <label class="f">대체 담당자 (선택)<input id="sub" type="text" placeholder="이름"></label>
+    </div>
+    <div id="cards"></div>
+    <button class="btn addbtn" id="addBtn">+ 업무 추가</button>
+    <p class="hint">업무명만 쓰면 시간대·요일·횟수·영향·규칙 여부를 자동으로 추정합니다. 틀린 값만 &quot;상세&quot;에서 고치세요.</p>
+    <div class="sugg" id="sugg"></div>
+    <details class="self" id="selfcheck"><summary>계산 자체 검증</summary><div id="selfOut"></div></details>
+  </section>
+  <section class="view" id="view-report"></section>
+  <section class="view" id="view-checklist"></section>
+</main>
+<div id="sheet"></div>
+<div class="fixbar" id="fixInput">
+  <div class="pg"><span id="pgTxt">진행률 0%</span><div class="bar"><i id="pgBar"></i></div></div>
+  <button class="btn pri" id="runBtn">3일 부재 시뮬레이션 실행</button>
+</div>
+<div class="fixbar" id="fixReport" style="display:none">
+  <button class="btn pri wide" id="toCk">위임 체크리스트 1장 만들기</button>
+</div>
+
+<script>
+'use strict';
+/* ====================== 계산 엔진 (화면과 분리) ====================== */
+const FAIL_RATE = 0.4, SPECIFIC_DAY_FACTOR = 0.6, DEFAULT_LOSS = 30000;
+const WINDOWS = ['06-10','10-12','12-14','14-18','18-21','21-24'];
+const DAYTYPES = ['평일','토','일'];
+const BMAP = {'없음':0,'가족':0.4,'직원':0.7,'외부업체':0.6,'시스템':1.0};
+const AMAP = {'없음':0,'일부':0.5,'완료':1.0};
+const IMPMAP = {'금액':'money','클레임':'claim','법무·노무':'legal','운영중단':'halt'};
+const DAYASSIGN = {'매일':['평일','토','일'],'평일':['평일'],'주말':['토','일'],'특정요일':['평일']};
+
+function lossOf(N, L, B, A){ return Math.round(N * L * FAIL_RATE * (1 - 0.5*B) * (1 - 0.4*A)); }
+function gradeOf(bi){ return bi>=75 ? '즉시차단' : bi>=50 ? '2일째 정지' : bi>=25 ? '3일째 흐트러짐' : '관찰'; }
+function levelOf(s){ return s>=80?4 : s>=60?3 : s>=40?2 : s>=20?1 : 0; }
+
+function analyze(t){
+  const D = (t.dep - 1) / 4, B = BMAP[t.backup], A = AMAP[t.auto];
+  const N = t.freq * (t.days === '특정요일' ? SPECIFIC_DAY_FACTOR : 1) * 3;
+  const hasLoss = !(t.loss === '' || t.loss == null || isNaN(+t.loss));
+  const L = hasLoss ? +t.loss : DEFAULT_LOSS;
+  const BI = Math.round(100 * (0.45*D + 0.30*(1-B) + 0.25*(1-A)) * (0.65 + 0.35*Math.min(1, N/9)));
+  const LOSS = lossOf(N, L, B, A);
+  const grade = gradeOf(BI);
+  const imp = IMPMAP[t.impact];
+  let lane;
+  if (D === 1 && (imp === 'legal' || imp === 'halt')) lane = '차단 설계';
+  else if (t.rule && A < 1) lane = '자동화';
+  else if (!t.rule && imp === 'claim') lane = '위임';
+  else if (!t.rule) lane = '매뉴얼화';
+  else lane = '처방 불필요';
+  let after = LOSS;
+  if (lane === '자동화') after = lossOf(N, L, B, 1);
+  else if (lane === '위임' || lane === '매뉴얼화') after = lossOf(N, L, Math.max(B, 0.7), A);
+  else if (lane === '차단 설계') after = lossOf(N, L, Math.max(B, 0.4), A);
+  const day = {'즉시차단':'1일차','2일째 정지':'2일차','3일째 흐트러짐':'3일차','관찰':''}[grade];
+  const h = parseInt(t.window.slice(0,2), 10);
+  const tod = h < 12 ? '오전' : h < 18 ? '오후' : '저녁';
+  return {name:t.name, window:t.window, days:t.days, D, B, A, N, L, BI, LOSS, grade, imp, lane,
+          reduction: LOSS - after, stopsOn: day ? day + ' ' + tod : '', task:t};
+}
+
+function simulate(tasks){
+  const rows = tasks.map(analyze);
+  rows.forEach((r,i)=>r.idx=i);
+  const ranked = rows.slice().sort((a,b)=> b.BI - a.BI || a.idx - b.idx);
+  ranked.forEach((r,i)=>r.rank=i+1);
+  const cells = {};
+  DAYTYPES.forEach(d=>WINDOWS.forEach(w=>cells[d+'|'+w]={score:0,tasks:[]}));
+  rows.forEach(r=>{ (DAYASSIGN[r.days]||[]).forEach(d=>{
+    const c = cells[d+'|'+r.window]; if(!c) return;
+    c.tasks.push(r); c.score = Math.max(c.score, r.BI);
+  });});
+  const breakdown = {money:0, claim:0, halt:0};
+  rows.forEach(r=>{ breakdown[(r.imp==='legal'||r.imp==='halt') ? 'halt' : r.imp] += r.LOSS; });
+  const total = rows.reduce((s,r)=>s+r.LOSS, 0);
+  const hard = rows.filter(r=>r.BI>=75);
+  const n = hard.length;
+  let verdictKey, verdict;
+  if (n === 0){ verdictKey='possible'; verdict='1일 휴무 가능. 예약·알림만 켜 두세요.'; }
+  else if (n >= 3 || hard.some(r=>r.imp==='legal'||r.imp==='halt')){ verdictKey='impossible'; verdict='현재 불가. 이번 주에는 1건만 먼저 처리하세요.'; }
+  else { verdictKey='conditional'; verdict='조건부 가능. 아래 '+n+'건만 막으면 1일 휴무 가능.'; }
+  return {rows, ranked, top3:ranked.slice(0,3), cells, breakdown, total, hardCount:n,
+          maxBI: ranked.length ? ranked[0].BI : 0, verdict, verdictKey};
+}
+
+/* ====================== 프리셋 ====================== */
+function T(name, window, days, freq, minutes, dep, backup, auto, loss, impact, rule){
+  return {name, window, days, freq, minutes, dep, backup, auto, loss, impact, rule};
+}
+const PRESETS = {
+  cafe:{label:'동네 카페', tasks:[
+    T('원두·우유 발주','06-10','평일',1,20,5,'없음','없음',40000,'금액',true),
+    T('오픈 시재·기기 점검','06-10','매일',1,15,3,'직원','없음',20000,'운영중단',true),
+    T('카톡·전화 예약 응대','10-12','매일',6,5,4,'직원','없음',25000,'클레임',true),
+    T('배달앱 품절·가격 변경','10-12','매일',2,5,3,'직원','일부',15000,'금액',true),
+    T('단체예약 확정·견적','14-18','특정요일',1,25,5,'없음','없음',180000,'금액',false),
+    T('환불·클레임 판단','18-21','매일',2,10,5,'없음','없음',300000,'클레임',false),
+    T('직원 근태·급여','14-18','매일',0.2,40,5,'없음','일부',120000,'법무·노무',true),
+    T('인스타·신메뉴 홍보','18-21','매일',1,20,2,'가족','없음',30000,'금액',false)]},
+  seller:{label:'온라인 셀러', tasks:[
+    T('주문확인·송장입력','10-12','매일',2,15,3,'직원','일부',20000,'금액',true),
+    T('교환·반품 CS','14-18','매일',8,8,4,'없음','없음',40000,'클레임',false),
+    T('공급사 발주·재고','10-12','특정요일',1,30,5,'없음','없음',80000,'금액',true),
+    T('상품등록·상세수정','21-24','특정요일',1,40,3,'외부업체','없음',30000,'금액',true),
+    T('광고·쿠폰 세팅','12-14','특정요일',1,20,3,'없음','일부',50000,'금액',true),
+    T('정산·부가세','10-12','특정요일',0.1,60,5,'외부업체','일부',200000,'법무·노무',true)]},
+  salon:{label:'미용실', tasks:[
+    T('예약·노쇼 대응','10-12','매일',4,5,3,'직원','일부',30000,'클레임',true),
+    T('시술 상담·견적','14-18','매일',3,15,5,'없음','없음',80000,'금액',false),
+    T('제품·재료 발주','10-12','특정요일',1,20,4,'없음','없음',150000,'금액',true),
+    T('직원 스케줄·급여','14-18','특정요일',0.2,40,5,'없음','일부',120000,'법무·노무',true),
+    T('시술 불만·재시술 판단','18-21','매일',1,20,5,'없음','없음',200000,'클레임',false),
+    T('리뷰 답글·SNS','18-21','매일',1,10,2,'가족','없음',20000,'금액',false),
+    T('오픈·마감 시재','06-10','매일',1,15,3,'직원','없음',20000,'운영중단',true)]},
+  academy:{label:'학원·교습소', tasks:[
+    T('출결·보강 안내','10-12','매일',6,3,3,'직원','일부',20000,'클레임',true),
+    T('학부모 상담','18-21','매일',2,20,5,'없음','없음',150000,'클레임',false),
+    T('수강료 수납·독촉','14-18','특정요일',1,30,5,'없음','일부',100000,'금액',true),
+    T('강사 결강 대체 배정','06-10','특정요일',1,30,5,'없음','없음',200000,'운영중단',false),
+    T('교재 발주','12-14','특정요일',1,20,4,'외부업체','없음',80000,'금액',true),
+    T('시험 일정·성적 리포트','21-24','특정요일',1,60,4,'직원','없음',50000,'클레임',true),
+    T('강사료·세금 정산','10-12','특정요일',0.1,60,5,'외부업체','일부',200000,'법무·노무',true)]},
+  restaurant:{label:'식당', tasks:[
+    T('식자재 발주','06-10','매일',1,20,5,'없음','없음',150000,'금액',true),
+    T('홀 예약·단체 응대','10-12','매일',5,5,4,'직원','일부',40000,'클레임',true),
+    T('배달앱 품절·가격 관리','12-14','매일',3,5,3,'직원','일부',20000,'금액',true),
+    T('리뷰·클레임 대응','18-21','매일',2,10,5,'없음','없음',150000,'클레임',false),
+    T('아르바이트 결근 대체','06-10','매일',1,20,5,'없음','없음',100000,'운영중단',false),
+    T('위생·소방 점검 기록','14-18','특정요일',0.3,30,4,'직원','없음',300000,'법무·노무',true),
+    T('마감 정산·시재','21-24','매일',1,20,4,'직원','없음',40000,'금액',true)]},
+  craft:{label:'꽃집·공방', tasks:[
+    T('주문 제작 견적','10-12','매일',2,15,5,'없음','없음',80000,'금액',false),
+    T('재료·꽃 발주','06-10','특정요일',1,30,5,'없음','없음',120000,'금액',true),
+    T('택배 포장·발송','14-18','매일',4,10,3,'가족','일부',20000,'클레임',true),
+    T('클래스 예약·변경','10-12','특정요일',2,5,3,'없음','일부',50000,'금액',true),
+    T('제작 지연·파손 클레임','18-21','매일',1,20,5,'없음','없음',100000,'클레임',false),
+    T('상품 촬영·업로드','21-24','특정요일',1,60,3,'없음','없음',30000,'금액',true),
+    T('부가세·정산','10-12','특정요일',0.1,60,5,'외부업체','일부',150000,'법무·노무',true)]},
+  gym:{label:'헬스장·필라테스', tasks:[
+    T('회원 상담·등록','14-18','매일',4,15,4,'직원','없음',100000,'금액',false),
+    T('환불·양도 처리','18-21','매일',1,15,5,'없음','없음',200000,'클레임',false),
+    T('강사 스케줄·대체','06-10','특정요일',1,30,5,'직원','없음',100000,'운영중단',false),
+    T('시설 점검·청소 확인','06-10','매일',1,20,3,'직원','없음',50000,'운영중단',true),
+    T('미납 회원 안내','12-14','특정요일',1,20,3,'직원','일부',60000,'금액',true),
+    T('이벤트·SNS 홍보','21-24','특정요일',1,40,2,'가족','없음',30000,'금액',false),
+    T('강사료·세금 정산','10-12','특정요일',0.1,60,5,'외부업체','일부',200000,'법무·노무',true)]},
+  stay:{label:'펜션·게스트하우스', tasks:[
+    T('예약 확정·변경','10-12','매일',4,5,3,'없음','일부',60000,'금액',true),
+    T('체크인 안내·응대','14-18','매일',3,10,4,'없음','일부',50000,'클레임',true),
+    T('청소·린넨 관리','10-12','매일',1,60,3,'외부업체','없음',80000,'운영중단',true),
+    T('취소·환불 판단','18-21','매일',1,15,5,'없음','없음',150000,'클레임',false),
+    T('시설 고장 긴급 대응','21-24','특정요일',1,60,5,'없음','없음',200000,'운영중단',false),
+    T('OTA 가격·재고 관리','12-14','매일',2,10,4,'없음','없음',70000,'금액',true),
+    T('정산·세금','10-12','특정요일',0.1,60,5,'외부업체','일부',200000,'법무·노무',true)]},
+  consult:{label:'소규모 컨설팅·교육', tasks:[
+    T('견적·제안서 결정','14-18','매일',1,60,5,'없음','없음',500000,'금액',false),
+    T('계약·단가 승인','14-18','특정요일',1,30,5,'없음','없음',800000,'금액',false),
+    T('강사·외주 배정','10-12','특정요일',1,30,4,'직원','없음',300000,'운영중단',false),
+    T('고객 클레임 판단','18-21','특정요일',1,30,5,'없음','없음',500000,'클레임',false),
+    T('세금계산서·정산','10-12','특정요일',0.2,40,5,'직원','일부',300000,'법무·노무',true),
+    T('직원 결재·업무 지시','10-12','매일',3,10,4,'직원','없음',100000,'운영중단',false),
+    T('일정·강의 변경 조율','12-14','매일',2,10,3,'직원','일부',80000,'클레임',true)]},
+  build:{label:'시공·인테리어', tasks:[
+    T('현장 변경·추가 견적 승인','10-12','매일',2,20,5,'없음','없음',500000,'금액',false),
+    T('자재 발주','06-10','특정요일',1,30,4,'직원','없음',300000,'금액',true),
+    T('협력업체 일정 조율','10-12','매일',3,10,4,'직원','없음',200000,'운영중단',false),
+    T('하자·클레임 판단','18-21','특정요일',1,30,5,'없음','없음',400000,'클레임',false),
+    T('대금 청구·수금','14-18','특정요일',1,30,5,'직원','일부',600000,'금액',true),
+    T('안전 점검·작업 기록','06-10','매일',1,20,4,'직원','없음',500000,'법무·노무',true),
+    T('인력 배치·일정표','21-24','특정요일',1,40,5,'없음','없음',300000,'운영중단',false)]},
+  store:{label:'편의점·무인매장', tasks:[
+    T('상품 발주','10-12','매일',1,20,4,'직원','일부',80000,'금액',true),
+    T('재고·폐기 확인','21-24','매일',1,30,3,'직원','없음',50000,'금액',true),
+    T('야간 근무 결근 대체','06-10','특정요일',1,30,5,'없음','없음',150000,'운영중단',false),
+    T('시재·정산 마감','21-24','매일',1,20,3,'직원','일부',40000,'금액',true),
+    T('분실·도난·민원 대응','18-21','특정요일',1,30,5,'없음','없음',200000,'클레임',false),
+    T('본사·거래처 연락','10-12','매일',2,10,3,'직원','없음',30000,'금액',true),
+    T('냉장·설비 고장 대응','12-14','특정요일',1,40,4,'외부업체','없음',250000,'운영중단',false)]}
+};
+
+/* ====================== 상태 ====================== */
+const KEY = 'bossoff.v1';
+let state = {shop:'', sub:'', preset:'', tasks:[]};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.tasks)) state = s; } catch(e){}
+let openIdx = new Set();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+const $ = s => document.querySelector(s);
+const won = n => Number(n).toLocaleString('ko-KR');
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ====================== 화면1 ====================== */
+const OPT = {
+  window: WINDOWS, days:['매일','평일','주말','특정요일'],
+  backup:['없음','가족','직원','외부업체','시스템'], auto:['없음','일부','완료'],
+  impact:['금액','클레임','법무·노무','운영중단']
+};
+const sel = (f, vals, cur) => '<select data-f="'+f+'">' + vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+v+'</option>').join('') + '</select>';
+const circ = i => String.fromCharCode(0x2460 + i);
+
+const SUGG = ['발주·재고 확인','예약·문의 응대','환불·클레임 판단','견적·계약 결정','정산·세금 처리','직원 스케줄·급여','리뷰·SNS 홍보','마감·시재 점검'];
+const has = (n, re) => re.test(n);
+function guess(name){
+  const n = name || '';
+  let impact = '금액';
+  if (has(n, /급여|근태|세금|부가세|정산|노무|신고/)) impact = '법무·노무';
+  else if (has(n, /환불|클레임|민원|문의|상담|응대|리뷰|CS/i)) impact = '클레임';
+  else if (has(n, /오픈|마감|시재|점검|기기|개점|폐점/)) impact = '운영중단';
+  let rule = false;
+  if (has(n, /판단|견적|협의|결정|환불|클레임|상담|홍보|채용|협상/)) rule = false;
+  else if (has(n, /발주|재고|송장|등록|정산|세금|부가세|급여|근태|점검|시재|안내|세팅|입력|확인|응대|예약|스케줄|마감|오픈/)) rule = true;
+  let window = '10-12';
+  if (has(n, /마감|폐점|야간|등록/)) window = '21-24';
+  else if (has(n, /환불|클레임|홍보|리뷰|SNS/i)) window = '18-21';
+  else if (has(n, /견적|상담|급여|근태|스케줄|정산|세금|계약/)) window = '14-18';
+  else if (has(n, /점심/)) window = '12-14';
+  else if (has(n, /발주|오픈|개점|시재|점검/)) window = '06-10';
+  let freq = 1;
+  if (has(n, /환불|클레임/)) freq = 2;
+  else if (has(n, /응대|문의|예약|CS|주문|송장/i)) freq = 5;
+  else if (has(n, /급여|근태|정산|세금|부가세|주간|스케줄/)) freq = 0.2;
+  let days = '매일';
+  if (has(n, /정산|세금|부가세|급여|근태|스케줄|주간|견적|단체/)) days = '특정요일';
+  else if (has(n, /발주/)) days = '평일';
+  let loss = '';
+  if (has(n, /정산|세금|부가세/)) loss = 200000;
+  else if (has(n, /환불|클레임/)) loss = 300000;
+  else if (has(n, /급여|근태/)) loss = 120000;
+  else if (has(n, /견적|단체|계약/)) loss = 180000;
+  else if (has(n, /발주/)) loss = 40000;
+  else if (has(n, /응대|문의|예약/)) loss = 25000;
+  return {impact, rule, window, freq, days, loss, minutes:15};
+}
+function applyGuess(t){
+  const g = guess(t.name), mf = t.mf || {};
+  Object.keys(g).forEach(k=>{ if (!mf[k]) t[k] = g[k]; });
+}
+function newTask(name){
+  const t = T(name,'10-12','매일',1,15,3,'없음','없음','','금액',false);
+  t.guess = true; t.mf = {}; applyGuess(t); return t;
+}
+function detailSummary(t){
+  return t.window+' · '+t.days+' · 하루 '+t.freq+'회 · '+t.impact+(t.rule?' · 규칙 업무':' · 판단 필요')+(t.loss===''||t.loss==null?'':' · '+won(t.loss)+'원');
+}
+function renderChips(){
+  $('#chips').innerHTML = Object.keys(PRESETS).map(k=>
+    '<button class="chip'+(state.preset===k?' on':'')+'" data-p="'+k+'">'+PRESETS[k].label+'</button>').join('');
+  const box = $('#chips'), on = box && box.querySelector ? box.querySelector('.on') : null;
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, on.offsetLeft - box.offsetLeft - 14);
+}
+function renderSugg(){
+  $('#sugg').innerHTML = '<span>자주 하는 업무 빠른 추가</span>' + SUGG.map(n=>'<button data-s="'+esc(n)+'">+ '+esc(n)+'</button>').join('');
+}
+function renderCards(){
+  $('#cards').innerHTML = state.tasks.map((t,i)=>
+    '<div class="card" data-i="'+i+'">'+
+    '<div class="chead"><span class="no">'+circ(i)+'</span><input class="nmi" data-f="name" type="text" placeholder="업무명 (예: 환불·클레임 판단)" value="'+esc(t.name)+'"><button class="del" data-del="'+i+'">삭제</button></div>'+
+    '<div class="q3">'+
+      '<div class="qf"><span>나만 할 수 있나</span><div class="seg">'+[1,2,3,4,5].map(n=>'<button type="button" data-v="'+n+'" class="'+(t.dep===n?'on':'')+'">'+n+'</button>').join('')+'</div><em>1 누구나 가능 · 5 나만 가능</em></div>'+
+      '<label class="f">대신할 사람'+sel('backup',OPT.backup,t.backup)+'</label>'+
+      '<label class="f">자동화'+sel('auto',OPT.auto,t.auto)+'</label>'+
+    '</div>'+
+    '<details class="more"><summary>'+(t.guess?'상세 (자동 추정)':'상세')+' <span>'+detailSummary(t)+'</span></summary><div class="grid">'+
+      '<label class="f">시간대'+sel('window',OPT.window,t.window)+'</label>'+
+      '<label class="f">요일 구분'+sel('days',OPT.days,t.days)+'</label>'+
+      '<label class="f">하루 발생 횟수<input data-f="freq" type="number" step="0.1" min="0" value="'+t.freq+'"></label>'+
+      '<label class="f">1회 소요(분)<input data-f="minutes" type="number" min="0" value="'+t.minutes+'"></label>'+
+      '<label class="f">영향 유형'+sel('impact',OPT.impact,t.impact)+'</label>'+
+      '<label class="f">손실 1건(원)<input data-f="loss" type="number" min="0" placeholder="30000" value="'+(t.loss===''||t.loss==null?'':t.loss)+'"></label>'+
+      '<label class="chk wide"><input data-f="rule" type="checkbox"'+(t.rule?' checked':'')+'> 규칙 업무 (정해진 규칙으로 처리 가능)</label>'+
+    '</div></details></div>'
+  ).join('') || '<div class="empty">업종 칩을 눌러 업무를 채우거나 아래 빠른 추가를 누르세요.</div>';
+}
+function updateProgress(){
+  const n = state.tasks.length;
+  const done = state.tasks.filter(t=>t.name && t.name.trim() && t.window && t.dep>=1 && t.backup).length;
+  const pct = n ? Math.round(done/n*100) : 0;
+  $('#pgTxt').textContent = '진행률 '+pct+'% · 남은 '+(n-done)+'개';
+  $('#pgBar').style.width = pct+'%';
+}
+function renderInput(){
+  $('#shop').value = state.shop; $('#sub').value = state.sub;
+  renderChips(); renderSugg(); renderCards(); updateProgress(); renderSelfCheck();
+}
+$('#chips').addEventListener('click', e=>{
+  const b = e.target.closest('[data-p]'); if(!b) return;
+  if (state.tasks.length && !confirm('현재 입력한 업무를 '+PRESETS[b.dataset.p].label+' 프리셋으로 덮어쓸까요?')) return;
+  state.preset = b.dataset.p;
+  state.tasks = PRESETS[b.dataset.p].tasks.map(t=>Object.assign({}, t));
+  openIdx = new Set(); save(); renderInput();
+});
+$('#addBtn').addEventListener('click', ()=>{
+  state.tasks.push(newTask('')); save(); renderCards(); updateProgress();
+  const inp = $('#cards').querySelector('.card:last-child .nmi'); if (inp){ inp.focus(); inp.scrollIntoView({block:'center'}); }
+});
+$('#sugg').addEventListener('click', e=>{
+  const b = e.target.closest('[data-s]'); if(!b) return;
+  state.tasks.push(newTask(b.dataset.s)); save(); renderCards(); updateProgress();
+});
+$('#cards').addEventListener('click', e=>{
+  const d = e.target.closest('[data-del]');
+  if (d){ state.tasks.splice(+d.dataset.del, 1); save(); renderCards(); updateProgress(); return; }
+  const sg = e.target.closest('.seg button');
+  if (sg){
+    const t = state.tasks[+sg.closest('.card').dataset.i]; t.dep = +sg.dataset.v;
+    sg.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===sg));
+    save(); updateProgress();
+  }
+});
+function refreshDetail(card, t){
+  card.querySelectorAll('.more [data-f]').forEach(el=>{
+    const f = el.dataset.f;
+    if (el.type === 'checkbox') el.checked = !!t[f];
+    else el.value = (t[f]==='' || t[f]==null) ? '' : t[f];
+  });
+  card.querySelector('.more summary span').textContent = detailSummary(t);
+}
+function onField(e){
+  const el = e.target, f = el.dataset.f; if (!f) return;
+  const card = el.closest('.card'); const t = state.tasks[+card.dataset.i];
+  if (f === 'name'){
+    t.name = el.value;
+    if (e.type === 'change' && t.guess){ applyGuess(t); refreshDetail(card, t); }
+    save(); updateProgress(); return;
+  }
+  if (f==='rule') t.rule = el.checked;
+  else if (f==='freq') t.freq = el.value==='' ? 0 : parseFloat(el.value);
+  else if (f==='minutes') t.minutes = el.value==='' ? 0 : parseFloat(el.value);
+  else if (f==='loss') t.loss = el.value==='' ? '' : parseFloat(el.value);
+  else t[f] = el.value;
+  if (['window','days','freq','minutes','impact','loss','rule'].includes(f)){ t.mf = t.mf || {}; t.mf[f] = true; }
+  card.querySelector('.more summary span').textContent = detailSummary(t);
+  save(); updateProgress();
+}
+$('#cards').addEventListener('input', onField);
+$('#cards').addEventListener('change', onField);
+$('#shop').addEventListener('input', e=>{ state.shop = e.target.value; save(); });
+$('#sub').addEventListener('input', e=>{ state.sub = e.target.value; save(); });
+
+/* ====================== 자체 검증 ====================== */
+const REF = [
+  ['환불·클레임 판단',88,720000,'위임',252000],
+  ['원두·우유 발주',77,48000,'자동화',19200],
+  ['단체예약 확정·견적',72,129600,'매뉴얼화',45360],
+  ['카톡·전화 예약 응대',68,117000,'(TOP3 밖)',null],
+  ['직원 근태·급여',59,23040,'(TOP3 밖)',null],
+  ['오픈 시재·기기 점검',43,15600,'(TOP3 밖)',null],
+  ['인스타·신메뉴 홍보',42,28800,'(TOP3 밖)',null],
+  ['배달앱 품절·가격 변경',39,18720,'(TOP3 밖)',null]
+];
+function selfCheck(){
+  const sim = simulate(PRESETS.cafe.tasks.map(t=>Object.assign({}, t)));
+  const items = []; let allOk = true;
+  const chk = (label, exp, got) => { const ok = exp===got; if(!ok) allOk=false; items.push({label, exp, got, ok}); };
+  REF.forEach(([n,bi,loss,lane,red])=>{
+    const r = sim.rows.find(x=>x.name===n);
+    chk(n+' BI', bi, r?r.BI:'없음');
+    chk(n+' 3일 손실', loss, r?r.LOSS:'없음');
+    chk(n+' 처방', lane, r ? (r.rank<=3 ? r.lane : '(TOP3 밖)') : '없음');
+    if (red!==null) chk(n+' 줄어드는 손실', red, r?r.reduction:'없음');
+  });
+  chk('3일 손실 합계', 1100760, sim.total);
+  chk('즉시차단 건수', 2, sim.hardCount);
+  chk('판정 문장', '조건부 가능. 아래 2건만 막으면 1일 휴무 가능.', sim.verdict);
+  chk('전체 병목지수', 88, sim.maxBI);
+  chk('손실 금액(money)', 225120, sim.breakdown.money);
+  chk('손실 클레임·이탈(claim)', 837000, sim.breakdown.claim);
+  chk('손실 운영중단(halt)', 38640, sim.breakdown.halt);
+  chk('히트맵 평일 18-21', 88, sim.cells['평일|18-21'].score);
+  chk('히트맵 평일 06-10', 77, sim.cells['평일|06-10'].score);
+  return {allOk, items};
+}
+function renderSelfCheck(){
+  const r = selfCheck();
+  $('#selfOut').innerHTML = '<p class="'+(r.allOk?'okc':'bad')+'">'+(r.allOk?'전 항목 일치 ('+r.items.length+'/'+r.items.length+')':'불일치 항목 있음')+'</p>'+
+    '<table class="t"><tr><th>항목</th><th>기준값</th><th>계산값</th></tr>'+
+    r.items.map(i=>'<tr><td>'+esc(i.label)+'</td><td>'+(typeof i.exp==='number'?won(i.exp):esc(i.exp))+'</td><td class="'+(i.ok?'':'bad')+'">'+(typeof i.got==='number'?won(i.got):esc(i.got))+'</td></tr>').join('')+'</table>';
+  return r;
+}
+
+/* ====================== 화면2 ====================== */
+let lastSim = null;
+const TIPS = {
+  '자동화':{act:'정기·예약·알림 설정으로 대체', tool:'업무에 맞는 예약·알림 기능(네이버 예약, 카카오톡 채널, 거래처 정기배송 중 선택)', cost:'0원', lead:'1일', owner:'본인', accept:'2주간 누락 0건'},
+  '위임':{act:'한도·권한표를 정해 대체 담당 1명 지정 (예: 3만 원 이하 자율, 초과 시 대표 호출)', tool:'카톡 공지 + 권한표 1장', cost:'0원', lead:'2일', owner:'대체 담당', accept:'한도 초과 건 100% 대표 보고'},
+  '매뉴얼화':{act:'트리거-판단-행동-보고 4단 SOP 1장 작성 + 자동 안내문', tool:'A4 1장', cost:'0원', lead:'2일', owner:'본인', accept:'대체 담당이 SOP만 보고 1회 처리'},
+  '차단 설계':{act:'결제·환불 한도, 정지권한, 선결제로 사고만 차단', tool:'카드 한도 분리, 거래 일시중지', cost:'0원', lead:'1일', owner:'본인', accept:'한도 설정 화면 캡처'},
+  '처방 불필요':{act:'이미 자동화되어 있음. 부재 전 설정 상태만 점검', tool:'기존 설정 화면', cost:'0원', lead:'1일', owner:'본인', accept:'설정 화면 캡처'}
+};
+function whyOf(r){
+  const t = r.task;
+  const dep = t.dep>=5 ? '사장님만 가능' : t.dep===4 ? '사장님 의존 높음' : '사장님 의존 '+t.dep+'/5';
+  const bk = t.backup==='없음' ? '대체 인력 없음' : '대체 '+t.backup;
+  const au = t.auto==='없음' ? '자동화 없음' : '자동화 '+t.auto;
+  return dep + ', ' + bk + ', ' + au + ' (' + t.window + ' ' + t.days + ')';
+}
+function basis(r){
+  const t = r.task;
+  return 'D = ('+t.dep+'-1)/4 = '+r.D.toFixed(2)+'\nB('+t.backup+') = '+r.B+'   A('+t.auto+') = '+r.A+'\n'+
+    'N = '+t.freq+' × '+(t.days==='특정요일'?SPECIFIC_DAY_FACTOR:1)+' × 3 = '+(Math.round(r.N*100)/100)+'\nL = '+won(r.L)+'원\n'+
+    'BI = 100 × (0.45×'+r.D.toFixed(2)+' + 0.30×'+(1-r.B).toFixed(2)+' + 0.25×'+(1-r.A).toFixed(2)+') × (0.65 + 0.35×min(1, '+(Math.round(r.N*100)/100)+'/9)) = '+r.BI+'\n'+
+    'LOSS = '+(Math.round(r.N*100)/100)+' × '+won(r.L)+' × '+FAIL_RATE+'(가정) × '+(1-0.5*r.B).toFixed(2)+' × '+(1-0.4*r.A).toFixed(2)+' = '+won(r.LOSS)+'원';
+}
+function renderReport(){
+  const v = $('#view-report');
+  const valid = state.tasks.filter(t=>t.name && t.name.trim());
+  if (valid.length < 3){
+    lastSim = null;
+    v.innerHTML = '<div class="empty"><p><b>업무 3개 이상 입력 필요</b></p><button class="btn pri" onclick="location.hash=\'#input\'">입력 화면으로</button></div>';
+    return;
+  }
+  const s = lastSim = simulate(valid);
+  const heat = '<div class="heat"><div></div>'+WINDOWS.map(w=>'<div class="hd">'+w+'</div>').join('')+
+    DAYTYPES.map(d=>'<div class="rl">'+d+'</div>'+WINDOWS.map(w=>{
+      const c = s.cells[d+'|'+w]; const L = levelOf(c.score);
+      return '<div class="cell l'+L+(c.score===0?' z':'')+'" data-c="'+d+'|'+w+'" style="background:var(--h'+L+')">'+c.score+'<small>'+w+'</small></div>';
+    }).join('')).join('')+'</div>';
+  const top = s.top3.map(r=>{
+    const hard = r.grade==='즉시차단';
+    return '<div class="top'+(hard?' hard':'')+'"><div class="hdr"><div class="rk">'+r.rank+'</div><div style="flex:1"><div class="nm">'+esc(r.name)+'</div>'+
+      '<div class="meta">병목지수 <b>'+r.BI+'</b> · <span class="lv">'+r.grade+'</span>'+(r.stopsOn?' · '+r.stopsOn:'')+' · 예상 손실 '+won(r.LOSS)+'원</div></div></div>'+
+      '<div class="why">'+esc(whyOf(r))+'</div>'+
+      '<details><summary>계산 근거 보기</summary><pre>'+esc(basis(r))+'</pre></details></div>';
+  }).join('');
+  const rx = s.top3.map(r=>{
+    const p = TIPS[r.lane];
+    return '<div class="rx"><span class="tag">'+r.lane+'</span><b>'+esc(r.name)+'</b>'+
+      '<div class="act">'+esc(r.name)+' → '+esc(p.act)+' → '+p.owner+' → '+p.lead+' → '+esc(p.accept)+'</div>'+
+      '<dl><dt>도구</dt><dd>'+esc(p.tool)+'</dd><dt>비용</dt><dd>'+p.cost+'</dd><dt>소요</dt><dd>'+p.lead+'</dd><dt>담당</dt><dd>'+p.owner+'</dd><dt>완료 판정</dt><dd>'+esc(p.accept)+'</dd>'+
+      '<dt>줄어드는 손실</dt><dd class="red">'+(r.reduction>0?'-'+won(r.reduction)+'원 (추정)':'0원')+'</dd>'+
+      (r.imp==='legal'?'<dt>확인</dt><dd class="exp">외부 전문가 확인</dd>':'')+'</dl></div>';
+  }).join('');
+  v.innerHTML =
+    '<div class="verdict'+(s.verdictKey==='impossible'?' bad2':'')+'"><div class="big">'+esc(s.verdict)+'</div>'+
+    '<div class="sm">병목지수 '+s.maxBI+'/100 · 3일 예상 손실 '+won(s.total)+'원(추정)</div></div>'+
+    '<div class="assume">가정: 3일 부재, 실패율 40%, 특정요일 업무 발생 비중 0.6 / 손실은 입력값 기반 추정</div>'+
+    '<h2 class="s">시간대 × 요일 병목지수</h2>'+heat+
+    '<h2 class="s">멈추는 지점 TOP 3</h2>'+top+
+    '<h2 class="s">예상 손실 3분류 (추정)</h2><div class="loss3"><div>금액<b>'+won(s.breakdown.money)+'원</b></div><div>클레임·이탈<b>'+won(s.breakdown.claim)+'원</b></div><div>운영 중단<b>'+won(s.breakdown.halt)+'원</b></div></div>'+
+    '<h2 class="s">최소 처방전</h2>'+rx+
+    '<div class="toolrow noprint" style="margin-top:12px"><button class="btn" id="aiJson">AI용 JSON 복사</button><span id="aiMsg" class="assume" style="align-self:center;margin:0"></span></div>';
+  $('#aiJson').onclick = ()=>copyText(buildJson(s), '#aiMsg');
+}
+document.addEventListener('click', e=>{
+  const c = e.target.closest('.cell');
+  const sheet = $('#sheet');
+  if (c && lastSim){
+    const cell = lastSim.cells[c.dataset.c]; const [d,w] = c.dataset.c.split('|');
+    sheet.innerHTML = '<b>'+d+' '+w+'</b> · 최대 '+cell.score+'<br>'+(cell.tasks.length ?
+      cell.tasks.slice().sort((a,b)=>b.BI-a.BI).map(r=>esc(r.name)+' — 병목지수 '+r.BI+' ('+r.grade+')').join('<br>') : '해당 시간대 업무 없음');
+    sheet.classList.add('on'); return;
+  }
+  if (!e.target.closest('#sheet')) sheet.classList.remove('on');
+});
+
+function buildJson(s){
+  const out = {
+    schema_version:'1.0',
+    business:{preset:state.preset, name:state.shop||'', absence_days:3, substitute:{name:state.sub||''}},
+    tasks: s.rows.map((r,i)=>({id:'t'+String(i+1).padStart(2,'0'), name:r.name, window:r.window, days:r.days, freq_per_day:r.task.freq,
+      minutes:r.task.minutes, dependency:r.task.dep, backup:r.task.backup, automation:r.task.auto, impact_type:r.imp,
+      impact_krw:r.L, rule_based:!!r.task.rule})),
+    summary:{verdict:s.verdictKey, headline:s.verdict, bottleneck_index:s.maxBI, estimated_loss_krw:s.total, hard_stop_count:s.hardCount,
+      assumptions:['3일 부재 가정','손실은 입력값 기반 추정','실패율 40% 가정','특정요일 업무 발생 비중 0.6 가정']},
+    heatmap:{windows:WINDOWS, days:DAYTYPES, cells:DAYTYPES.flatMap(d=>WINDOWS.map(w=>{
+      const c = s.cells[d+'|'+w]; return {day:d, window:w, score:c.score, level:levelOf(c.score)}; }))},
+    bottlenecks:s.top3.map(r=>({rank:r.rank, name:r.name, score:r.BI, level:r.grade, stops_on:r.stopsOn, loss_krw:r.LOSS, why:''})),
+    loss_breakdown:Object.assign({}, s.breakdown, {total:s.total}),
+    prescriptions:s.top3.map(r=>({name:r.name, lane:r.lane, action:'', loss_reduction_krw:r.reduction}))
+  };
+  return JSON.stringify(out, null, 2);
+}
+function copyText(text, msgSel){
+  const done = ok => { const m = $(msgSel); if(m){ m.textContent = ok ? '복사됨' : '복사 실패, 직접 선택해 복사하세요'; setTimeout(()=>m.textContent='', 2500); } };
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); done(ok); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(()=>done(true), fallback); else fallback();
+}
+
+/* ====================== 화면3 ====================== */
+const CK = [
+  ['부재 기간 확정 및 공지','본인','D-7','공지 캡처'],
+  ['TOP3 업무 처리 권한·한도 명시','본인','D-5','권한표 서명'],
+  ['대체 담당자 지정 및 동행 1회','본인+담당','D-5','동행 체크'],
+  ['SOP 1장 작성','본인','D-4','문서 링크'],
+  ['예약·주문 자동 안내문 세팅','본인','D-4','화면 캡처'],
+  ['거래처 연락처·단가표 공유','본인','D-3','공유 링크'],
+  ['비상 연락 3단 정리','본인','D-3','인쇄물'],
+  ['부재 중 금지 행위 목록','본인','D-2','서명'],
+  ['복귀 첫날 점검 3문항','본인','D+1','점검표'],
+  ['다음 부재일 예약','본인','D+1','일정 캡처']
+];
+function today(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function ckItems(){
+  const valid = state.tasks.filter(t=>t.name && t.name.trim());
+  const top = valid.length>=3 ? simulate(valid).top3.map(r=>r.name) : [];
+  return CK.map((c,i)=> i===1 && top.length ? [c[0]+' ('+top.join(' / ')+')', c[1], c[2], c[3]] : c);
+}
+function ckPlain(){
+  const shop = state.shop.trim() || '우리 가게';
+  const L = ['위임 체크리스트 - '+shop, '부재 기간: 3일 / 대체 담당: '+(state.sub.trim()||'(미지정)')+' / 발행일: '+today(), ''];
+  ckItems().forEach((c,i)=>L.push((i+1)+'. [ ] '+c[0]+' | 담당 '+c[1]+' | 기한 '+c[2]+' | 증빙 '+c[3]));
+  L.push('', '비상 연락: 1차 대체 담당 '+(state.sub.trim()||'(      )')+' -> 2차 거래처 (      ) -> 3차 사장님 (      )');
+  L.push('부재 중 금지: 환불 / 할인 / 계약', '서명: 대표 (        )  대체 담당 (        )', '', '본 체크리스트는 사장님 퇴근 시뮬레이터 진단 결과로 생성됨 ('+today()+')');
+  return L.join('\n');
+}
+function renderChecklist(){
+  const shop = state.shop.trim() || '우리 가게';
+  $('#view-checklist').innerHTML =
+    '<div class="toolrow noprint"><button class="btn" id="ckCopy">텍스트 복사</button><button class="btn pri" id="ckPrint">인쇄·PDF</button><span id="ckMsg" class="assume" style="align-self:center;margin:0"></span></div>'+
+    '<div class="doc"><h2>위임 체크리스트 — '+esc(shop)+'</h2>'+
+    '<table class="ck meta"><tr><td>가게명</td><td>'+esc(shop)+'</td><td>부재 기간</td><td>3일</td></tr><tr><td>대체 담당자</td><td>'+esc(state.sub.trim())+'</td><td>발행일</td><td>'+today()+'</td></tr></table>'+
+    '<table class="ck"><tr><th class="k1">번호</th><th>항목</th><th class="k3">담당</th><th class="k4">기한</th><th class="k5">증빙</th><th class="k6">확인</th></tr>'+
+    ckItems().map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(c[0])+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td>'+c[3]+'</td><td>☐</td></tr>').join('')+'</table>'+
+    '<div class="docline"><b>비상 연락 3단</b> 1차 대체 담당 '+(esc(state.sub.trim())||'(            )')+' → 2차 거래처 (            ) → 3차 사장님 (            )</div>'+
+    '<div class="docline"><b>부재 중 금지 행위</b> 환불 / 할인 / 계약</div>'+
+    '<div class="sign"><span>서명 · 대표</span><span>서명 · 대체 담당</span></div>'+
+    '<div class="foot">본 체크리스트는 사장님 퇴근 시뮬레이터 진단 결과로 생성됨 ('+today()+')</div></div>';
+  $('#ckCopy').onclick = ()=>copyText(ckPlain(), '#ckMsg');
+  $('#ckPrint').onclick = ()=>window.print();
+}
+
+/* ====================== 라우팅 ====================== */
+const ROUTES = ['input','report','checklist'];
+function route(){
+  let h = (location.hash||'#input').slice(1); if (!ROUTES.includes(h)) h = 'input';
+  const i = ROUTES.indexOf(h);
+  ROUTES.forEach(r=>$('#view-'+r).classList.toggle('on', r===h));
+  $('#stepLbl').textContent = (i+1)+'/3';
+  $('#fixInput').style.display = h==='input' ? 'flex' : 'none';
+  $('#fixReport').style.display = h==='report' ? 'flex' : 'none';
+  $('#sheet').classList.remove('on');
+  const nb = $('#nextBtn'); nb.textContent = h==='checklist' ? '처음으로' : '다음';
+  if (h==='input') renderInput();
+  if (h==='report') renderReport();
+  if (h==='checklist') renderChecklist();
+  window.scrollTo(0,0);
+}
+$('#nextBtn').onclick = ()=>{ const h=(location.hash||'#input').slice(1); location.hash = h==='input'?'#report': h==='report'?'#checklist':'#input'; };
+$('#runBtn').onclick = ()=>{ location.hash = '#report'; };
+$('#toCk').onclick = ()=>{ location.hash = '#checklist'; };
+window.addEventListener('hashchange', route);
+if (typeof module !== 'undefined') module.exports = {simulate, analyze, PRESETS, selfCheck, guess, SUGG};
+else route();
+</script>
+</body>
+</html>
